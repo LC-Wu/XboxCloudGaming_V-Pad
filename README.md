@@ -1,5 +1,14 @@
-[README.md](https://github.com/user-attachments/files/35798281/README.md)
+[README.md](https://github.com/user-attachments/files/35800093/README.md)
+<a name="zh" id="zh"></a>
+
 # V-Pad · xCloud 虚拟手柄
+
+> **⬇️ 直接下载 / Direct download（最新版 / latest）**
+>
+> - **中文便携版**：[V-Pad-Link-portable.zip](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases/latest/download/V-Pad-Link-portable.zip)（约 34MB，Windows 10/11）
+> - **English portable**：[V-Pad-Link-portable-en.zip](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases/latest/download/V-Pad-Link-portable-en.zip)（~34MB, Windows 10/11）
+>
+> [全部版本 / All releases](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases) · [中文](#zh) · [English](#en)
 
 用**键盘鼠标**，或者直接用**手机**，在 Xbox Cloud Gaming 网页版里充当一个 Xbox 手柄。
 
@@ -13,8 +22,6 @@
 ![手机手柄](docs/images/pad.png)
 
 <p align="center"><em>手机端：横屏、双摇杆、ABXY、肩键/扳机，局域网延迟 5~15ms</em></p>
-
-> **直接下载 / Download**：[中文便携版](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases/latest/download/V-Pad-Link-portable.zip) · [English portable](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases/latest/download/V-Pad-Link-portable-en.zip)
 
 ## 简介 / Overview
 
@@ -473,3 +480,251 @@ V-Pad 的差异点是"电脑端零驱动 + 免安装 + 零权限扩展"，专注
 
 本项目为个人学习用途的非官方工具，与 Microsoft / Xbox 无任何关联。
 Xbox、Xbox Cloud Gaming 等名称与标识归 Microsoft 所有。
+
+---
+
+<a name="en" id="en"></a>
+## English
+
+**English documentation.** This section mirrors the Chinese documentation above; the Chinese section is the primary reference. Screenshots and download links are shared.
+
+[中文](#zh) · [English](#en)
+
+### The problem it solves
+
+Xbox Cloud Gaming runs on real Xbox consoles, and most games only accept a controller. The web player therefore expects a gamepad; without one, the game shows “connect a controller.”
+
+V-Pad patches `navigator.getGamepads()` in the page's main world and creates a standard Xbox gamepad object. Keyboard/mouse or phone input is translated into buttons and stick values. No gamepad needs to exist in the operating system, so no ViGEmBus/vJoy kernel driver is required.
+
+```text
+Phone web gamepad --Wi-Fi--> V-Pad Link bridge (PC, user space) --127.0.0.1--> browser extension --> Gamepad API
+```
+
+> Scope: browser-based cloud gaming only. Local games that read XInput directly are not supported.
+
+### Quick start
+
+1. Download the portable zip from the top of this page and unzip it anywhere.
+2. In Edge open `edge://extensions` (Chrome: `chrome://extensions`), enable **Developer mode**, click **Load unpacked**, and select the extracted folder (the one containing `manifest.json`).
+3. Double-click `start.bat`. Allow **Private networks** if Windows Firewall asks. The pairing page opens with a QR code and a 6-digit code.
+4. Open `https://play.xbox.com` and sign in.
+5. Put the phone on the same Wi-Fi. Scan the QR code or open the **Phone URL**, then enter the pairing code.
+6. Hold the phone in landscape and play. The extension panel (F9) should show **Phone connected**.
+
+> Do not double-click `bridge\server.js`. Windows may open `.js` with Windows Script Host and report `800A03F6 Invalid character`; use `start.bat`, which calls the bundled `node.exe`.
+
+### Phone controls
+
+| Control | Notes |
+|---|---|
+| Left / right stick | Circular gate, radial dead zone, light response curve; recenters on release |
+| A / B / X / Y | Multi-touch friendly; vibration on supported Android browsers |
+| D-pad | Independent four-way buttons |
+| LT / RT | Digital press by default; the protocol supports 0–1 analog values |
+| LB / RB | Shoulder buttons |
+| View / Guide / Menu | Center system row; Guide uses the Xbox sphere mark |
+| L3 / R3 | Small buttons under the sticks; **double-tap to lock** a held press, double-tap again to release |
+| Settings (gear) | Pairing code, vibration, L3/R3 lock, left-handed mode, orientation, dead zone, UI scale, fullscreen, reconnect, layout editor, reset layout |
+
+**Orientation and fullscreen.** The first time the phone page opens, choose **Landscape** or **Portrait**. The choice is saved and the layout does **not** follow auto-rotation. Change it later with the top-right phone icon or **Settings → Interface orientation**.
+
+The interface rotates itself 90° when the chosen orientation differs from the browser viewport, so it works on phones with rotation lock. If the direction is inverted, use **Flip 180°**. After switching portrait → landscape, a **Switch back to portrait** button appears at the viewport top-right for 4.5 seconds.
+
+The in-page fullscreen button works on most Android browsers. On iPhone Safari the Fullscreen API is limited; use **Add to Home Screen** instead.
+
+**Settings drawer.** The drawer uses app-driven drag scrolling because the game area locks browser touch gestures:
+
+- Normal landscape: drag up/down. Rotated interface: drag left/right.
+- A drag may start on an input, text, or button; a tap still works.
+- Sliders and drop-downs do not trigger scrolling; it also works in fullscreen.
+
+**Custom layout.** Open **Settings → Edit button layout**. Drag a control to move it; drag the green dot at its bottom-right to resize (about 0.55×–1.9×). Press **Save** to apply. Landscape and portrait layouts are stored separately. **Reset** discards the edit; **Settings → Reset default layout** restores both.
+
+**L3/R3 double-tap lock.** Double-tap **L3** or **R3** to lock it as held. This is useful for sprinting while using the D-pad. Double-tap again to release; a single tap remains a normal press. It can be disabled in Settings.
+
+### Desktop panel
+
+Press **F9** to show/hide the panel. The right side contains keyboard/mouse settings and a **Phone gamepad · LAN** section.
+
+| Control | Effect |
+|---|---|
+| Enable phone gamepad | When off, the extension stops connecting to the bridge |
+| Address / pairing code | Reported by the bridge; **Copy** sends it to the phone |
+| Open pairing page | Opens the QR pairing page in the PC browser |
+| Reconnect | Reconnects to the bridge manually |
+| Latency | Application-level RTT between phone and bridge, useful for Wi-Fi quality |
+
+Panel states:
+
+- **Bridge not found** — the bridge is not running, or it is not on port 47810.
+- **Waiting for phone** — the extension is connected to the PC; the phone is not connected yet.
+- **Phone connected** — the link is working.
+
+### Default keyboard mapping
+
+| Gamepad | Action / Platform (default) | Shooter | Racing |
+|---|---|---|---|
+| A | J | Space | Space |
+| B | K | C | L |
+| X | U | R | K |
+| Y | I | F | C |
+| LB / RB | Q / E | Q / E | Q / E |
+| LT / RT | 1 / 2 | Right mouse / Left mouse | S / W |
+| Left stick | WASD | WASD | A / D steer |
+| Right stick | Mouse | Mouse | Mouse |
+| D-pad | Arrow keys | Arrow keys | Arrow keys |
+| LS / RS click | C / V | Left Shift / V | Left Shift / V |
+| View / Menu | Tab / Enter | Tab / Enter | Tab / Enter |
+| Xbox button | H | H | H |
+
+Click **Change** on a row, then press the target key (keyboard key or left/right/middle mouse button). **Esc** cancels; **×** clears the binding. A key can be bound to only one action.
+
+**F8** temporarily toggles mapping (turn it off when browsing the library or typing in search). **F9** shows/hides the panel.
+
+### Requirements and packages
+
+| Part | Requirement |
+|---|---|
+| Browser | Edge / Chrome 111+ (`world: "MAIN"`) |
+| PC (portable) | Windows 10/11; no runtime installation needed |
+| PC (source) | Windows / macOS / Linux + Node.js 18+ |
+| Phone | Any modern mobile browser (Safari / Chrome / Edge); no app install |
+| Network | Phone and PC on the same LAN/Wi-Fi; guest/client isolation must be off |
+
+| Package | Contents |
+|---|---|
+| [V-Pad-Link-portable.zip](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases/latest/download/V-Pad-Link-portable.zip) | Chinese portable build: Node runtime + extension + bridge + phone page + manual (~34MB) |
+| [V-Pad-Link-portable-en.zip](https://github.com/LC-Wu/XboxCloudGaming_V-Pad/releases/latest/download/V-Pad-Link-portable-en.zip) | English portable build: same contents, English UI/docs (~34MB) |
+
+Rebuild the portable package:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\make_portable.ps1
+```
+
+### Troubleshooting
+
+- **Phone page does not open / keeps loading:** use the PC's LAN IP (for example `http://192.168.1.7:47810/pad`), not `127.0.0.1`. Confirm both devices are on the same Wi-Fi, allow **Private networks** in Windows Firewall, and avoid guest/hotel Wi-Fi with client isolation.
+- **Panel says “Bridge not found”:** start `start.bat`; check that port 47810 is free; refresh the extension at `edge://extensions` and reopen the Xbox page.
+- **Wrong orientation:** choose landscape/portrait on first open; change it with the top-right phone icon or Settings → Interface orientation; use **Flip 180°** if inverted. Portrait → landscape shows a 4.5-second **Switch back to portrait** button.
+- **Buttons cover the screen / wrong position:** Settings → **Edit button layout**; drag and resize, then Save. Use **Reset** or **Reset default layout** to start over.
+- **Settings drawer will not scroll:** drag inside the drawer. If the UI is rotated 90°, drag left/right. Drags can start on inputs, text, or buttons; sliders and drop-downs do not scroll.
+- **Controls overlap:** the default layout is computed from screen size; reset the layout if an old saved layout is in use. Adjust **UI scale** to ~95% if needed.
+- **Safe-area or fullscreen issues:** the layout maps safe-area insets to the correct edge under rotation. Refresh the phone page; if controls are still clipped, set UI scale to ~95%.
+- **“Pairing code incorrect”:** use the 6-digit code on the bridge pairing page. If the bridge was started with `--token`, use the code from the console.
+- **“Another phone replaced this connection”:** only one phone can be connected at a time. The newest connection wins; use **Reconnect** on the phone you want.
+- **Buttons feel stuck:** the extension releases all remote buttons after 900 ms without a phone frame. If it persists, switch away from the Xbox page and back, or press **F8** twice; check Wi-Fi stability.
+- **High latency:** prefer 5 GHz Wi-Fi, use Ethernet for the PC when possible, and close bandwidth-heavy tabs/downloads. Occasional 20–40 ms on Wi-Fi is normal.
+- **Phone disconnects when locked:** browsers suspend WebSockets in the background; returning to the foreground reconnects. A native app with a foreground service is on the roadmap.
+- **Game still says “no controller”:** check the panel state, confirm the domain/path is the cloud gaming page, and reload the page so the extension injects before the page scripts.
+- **Mouse look stutters:** lower sensitivity below 10 or switch to D-pad control mode.
+- **Panel invisible in fullscreen:** the panel attaches to the fullscreen element; press **F9** again.
+- **Undo rebinding:** click **Reset** to return to the Action preset.
+
+### iPhone / iPad
+
+- Use **Safari**. Add the page to the Home Screen (**Share → Add to Home Screen**) for a fullscreen-like experience; the in-page Fullscreen API is limited on iPhone.
+- iOS does not support the Vibration API, so vibration feedback is unavailable. Buttons and sticks work normally.
+- If iOS asks for **Local Network** permission, allow it.
+- Newer iOS supports the Wake Lock API; on older versions set Auto-Lock to Never while playing.
+- The phone page is a normal web app; no App Store install is required.
+
+### Known limitations
+
+- **Browser cloud gaming only.** The Xbox PC app reads XInput directly; a browser extension cannot patch it. That case needs a kernel driver such as ViGEmBus, or the planned Bluetooth HID mode.
+- **The phone client is a web page.** It cannot keep a WebSocket alive while locked/backgrounded, has no native vibration-intensity control, and cannot emulate Bluetooth HID. A native shell and Bluetooth mode are planned for v1.2/v1.3.
+- **One phone at a time.** Multi-phone/four-gamepad support is planned for v2.0.
+- **Triggers are digital by default.** The protocol already supports 0–1 analog values; trigger-slide gestures are planned.
+- **Layout editing works on control groups** (ABXY, D-pad, sticks, shoulder group, etc.); individual letters/directions inside a group cannot be dragged separately.
+- **No force feedback or adaptive triggers.**
+- **No vibration passthrough** from the cloud game to the phone yet.
+- **Source needs Node.js 18+.** The Windows portable build bundles Node, so end users do not install it.
+- **iOS limits fullscreen and orientation lock.**
+
+### How it works
+
+```text
+Xbox Cloud Gaming page (Edge/Chrome)
+  └─ content script #1 (MAIN world)  patches Gamepad API, keyboard/mouse, panel
+       ▲ postMessage
+  └─ content script #2 (isolated)   WebSocket relay
+       ▲ ws://127.0.0.1:47810/extension
+  V-Pad Link bridge (Node.js, user space)
+       ▲ ws://<PC-LAN-IP>:47810/pad?t=<token>
+  Phone browser (PWA served at /pad)
+```
+
+Key points:
+
+1. **`world: "MAIN"` is required.** An ordinary content script runs in an isolated world with a different `navigator`; only a main-world patch is visible to the page.
+2. **The WebSocket lives in a content script, not a Service Worker.** In testing, Edge 158 forcibly closed MV3 Service Worker WebSockets within 3 ms; content scripts are stable for loopback/LAN, need no host permission, are not affected by page CSP, and do not trigger a local-network permission prompt.
+3. **The same file is not injected into both worlds** (Chrome de-duplicates by file). The relay therefore does not depend on `core.js`; the main world performs final frame validation.
+4. **Patch both `Navigator.prototype` and the instance**, covering `navigator.getGamepads()` and `Navigator.prototype.getGamepads.call(navigator)`.
+5. **Use `event.code`, not `event.key`**, so input methods, case, and keyboard layout do not matter.
+6. **Phone and keyboard/mouse are OR-ed.** Either side can press; stick values come from the phone when it is active.
+7. **900 ms expiry plus reset** prevents stuck buttons when the phone loses Wi-Fi or is locked.
+
+More detail (Chinese docs): [Architecture](docs/ARCHITECTURE.md) · [Protocol](docs/PROTOCOL.md) · [Product](docs/PRODUCT.md).
+
+### Development and tests
+
+Requirements: Node.js 18+ (Node 24 recommended) and Edge/Chrome 111+.
+
+```bash
+npm test          # core / integration / relay / bridge, 60 tests
+npm run test:e2e  # real Edge + extension + bridge + simulated phone
+npm run link      # start the bridge
+```
+
+- `test/core.test.js` (28): gamepad shape, mapping, presets, remote-frame validation/merge.
+- `test/integration.test.js` (11): loads `app.js` in `vm`, verifies `getGamepads` patch, `/play` detection, F8 toggle, config persistence, and no injection on non-Xbox domains.
+- `test/relay.test.js` (12): connect, handshake, frame forwarding, disconnect reset, config switching.
+- `test/bridge.test.js` (9): static assets, pairing page, status API, wrong pairing code, full forwarding path, ECONNRESET regression.
+- `test/e2e/run.js`: real browser end-to-end path from phone → bridge → extension → Gamepad API.
+
+E2E needs Edge installed (or `VPAD_EDGE` pointing to a Chromium-based browser). It creates a test extension copy matching `127.0.0.1` and does not touch your normal extension. Icons are drawn by `tools/make_icons.py` with Pillow; no third-party artwork is used.
+
+Source layout:
+
+```text
+manifest.json              Extension manifest (MV3, zero permissions)
+src/core.js                Pure logic: gamepad object, presets, remote frame validation
+src/app.js                 Main world: Gamepad patch, keyboard/mouse, panel
+src/relay.js               Isolated world: WebSocket transport
+bridge/server.js           Zero-dependency HTTP + WS + pairing
+bridge/lib/ws-server.js    Minimal RFC 6455 server
+app/                       Phone gamepad page (served by the bridge)
+vendor/qrcode.js           MIT QR rendering
+docs/                      Architecture, protocol, product, screenshots
+test/                      core / integration / relay / bridge / e2e
+tools/                     Icons, previews, portable build
+release/                   Build artifacts (not in the repo; see Releases)
+```
+
+### Security and compliance
+
+- The extension requests **zero permissions** (no `permissions` / `host_permissions`), makes no external requests, reads no cookies, and sends no telemetry.
+- It matches only `https://play.xbox.com/*`, `https://www.xbox.com/*`, and `https://xbox.com/*` (`www.xbox.com` only on `/play`).
+- The bridge listens on the LAN; pairing requires a 6-digit code; `/extension` accepts only loopback connections.
+- The phone page has no external links or third-party analytics; CSP allows only its own resources.
+- Everything runs locally or on your LAN. Do not port-forward port 47810 to the internet.
+- The pairing token is stored locally in `%LOCALAPPDATA%\V-Pad\link.json`; do not share that file.
+- Only run builds you trust: the extension injects code into the Xbox page, and the bridge accepts input from your LAN.
+
+**Risk notice:** faking the Gamepad API bypasses the site's “controller required” product restriction and may conflict with Xbox's terms of service. Solo use is low risk; competitive multiplayer may consider it an unfair input method. Use at your own risk. A real hardware controller remains the best experience when available.
+
+### Roadmap
+
+| Version | Content |
+|---|---|
+| v1.0 | Current: extension 1.2 + bridge + phone web gamepad + end-to-end tests |
+| v1.1 | Single-file exe, mDNS discovery, vibration passthrough, trigger-slide gestures, layout presets |
+| v1.2 | Native Android shell (foreground service/keep-alive), phone-direct mode (no PC program) |
+| v1.3 | Bluetooth HID mode (Android system-level gamepad; iOS unsupported) |
+| v2.0 | Multiple phones, four gamepads, WebRTC across networks |
+
+Reference: [Alexprox7/OpenGamepad](https://github.com/Alexprox7/OpenGamepad) for the phone-gamepad form factor and UI inspiration. V-Pad's difference is **zero PC driver + no installation + zero-permission extension**, focused on browser cloud gaming.
+
+### Disclaimer
+
+This is an unofficial personal/educational project. It is not affiliated with Microsoft or Xbox. Xbox, Xbox Cloud Gaming, and related names and marks belong to Microsoft. Faking the Gamepad API may conflict with Xbox's terms of service; use at your own risk. A real hardware controller remains the best experience when available.
